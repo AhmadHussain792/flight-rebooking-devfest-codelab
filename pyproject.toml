@@ -1,0 +1,19 @@
+[project]
+name = "lions-rock-airways"
+version = "0.1.0"
+description = "DevFest HK 2026 codelab: an airline MCP server and an ADK agent team for Typhoon Signal 8."
+requires-python = ">=3.11"
+dependencies = [
+    "google-adk==2.15.1",
+    "mcp==2.3.0",
+]
+
+[dependency-groups]
+dev = ["pytest==8.4.2"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
