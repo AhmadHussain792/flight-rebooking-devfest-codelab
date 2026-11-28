@@ -101,3 +101,11 @@ def test_parallel_rebooks_all_land():
         list(pool.map(lambda r: rebook_passenger(r, "LR320", "priority"), refs))
     with db.connect() as c:
         assert c.execute("SELECT COUNT(DISTINCT request_id) FROM rebooking_requests").fetchone()[0] == 6
+
+
+def test_delayed_flight_counts_rebooked_passengers():
+    from tools.delay_flight import delay
+    rebook_passenger("BK1001", "LR103", "Connection to ZG72")
+    assert delay("LR103", "3h") == ("2026-12-05T11:00", "2026-12-05T16:00")
+    lr103 = [f for f in j(get_disrupted_flights("00:00"))["flights"] if f["flight_no"] == "LR103"][0]
+    assert lr103["status"] == "DELAYED" and lr103["passengers"] == 1

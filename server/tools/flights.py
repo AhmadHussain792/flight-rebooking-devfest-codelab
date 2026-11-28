@@ -8,7 +8,7 @@ from server.tools import MAX_ROWS, compact
 def get_disrupted_flights(after_time: str = "00:00") -> str:
     """List flights that are cancelled or delayed, departing at or after a time (HH:MM means today, 4 Dec;
     or give YYYY-MM-DDTHH:MM). For each flight: flight number, destination, departure and arrival time,
-    status, and how many passengers still hold a confirmed booking on it."""
+    status, and how many passengers are on it (confirmed bookings plus people rebooked onto it)."""
     try:
         since = db.parse_time(after_time, default=f"{db.TODAY}T00:00")
     except ValueError as e:
@@ -16,7 +16,9 @@ def get_disrupted_flights(after_time: str = "00:00") -> str:
     with db.connect() as conn:
         rows = conn.execute(
             """SELECT f.flight_no, f.destination, f.dep_time, f.arr_time, f.status,
-                      (SELECT COUNT(*) FROM bookings b WHERE b.flight_no = f.flight_no AND b.status = 'CONFIRMED') AS passengers
+                      (SELECT COUNT(*) FROM bookings b WHERE b.flight_no = f.flight_no AND b.status = 'CONFIRMED')
+                      + (SELECT COUNT(*) FROM rebooking_requests r
+                         WHERE r.new_flight = f.flight_no AND r.status != 'REJECTED') AS passengers
                FROM flights f
                WHERE f.status IN ('CANCELLED', 'DELAYED') AND f.dep_time >= ?
                ORDER BY f.dep_time LIMIT ?""",
