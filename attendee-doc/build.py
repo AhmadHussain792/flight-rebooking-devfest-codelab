@@ -37,7 +37,7 @@ def main():
     mid, tail = rest.split("@@BODY@@")
     pre_js, end = tail.split("@@JS@@")
     out = head + css + mid + body + pre_js + js + end
-    (ROOT / "index.html").write_text(out, encoding="utf-8")
+    (ROOT / "index.html").write_text(out, encoding="utf-8", newline="\n")
     print(f"built {ROOT / 'index.html'} ({len(out):,} bytes)")
 
 
