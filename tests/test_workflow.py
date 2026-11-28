@@ -184,3 +184,17 @@ async def test_overbooked_plan_goes_back_to_planner(server, monkeypatch):
     texts = " ".join(p.text for e in events if e.content for p in e.content.parts if p.text)
     assert "Policy Check FAIL" in texts and "Policy Check PASS" in texts
     assert len(requests_in_db()) == 2
+
+
+@pytest.mark.anyio
+async def test_approving_some_cards_runs_those_calls(server, monkeypatch):
+    """Step 4 tells attendees to answer a few cards and move on: approved calls must still run."""
+    wf, small, strong = team_with(monkeypatch, "checkpoints/step4/agents/executor.py", DISRUPTION_STEPS + EXEC_STEPS,
+                                  [("plan", partial_plan_ok(TPE_PLAN))])
+    runner, sid = await start(wf)
+    asks = confirmations(await run(runner, sid, "Signal 8 is up. Handle flight LR318 only."))
+    assert len(asks) == 2
+    answer = [types.Part(function_response=types.FunctionResponse(
+        id=asks[0].id, name="adk_request_confirmation", response={"confirmed": True}))]
+    await run(runner, sid, parts=answer)
+    assert requests_in_db() == [("BK1044", "LR320", "PENDING_APPROVAL")]
