@@ -10,7 +10,7 @@ def issue_hotel_voucher(booking_ref: str, nights: int) -> str:
     ref = booking_ref.strip().upper()
     if not 1 <= int(nights) <= 3:
         raise ToolError("Refused: a voucher covers 1 to 3 nights.")
-    with db.connect() as conn:
+    with db.connect(write=True) as conn:
         booking = conn.execute("SELECT flight_no FROM bookings WHERE booking_ref = ?", (ref,)).fetchone()
         if booking is None:
             raise ToolError(f"Refused: booking {ref} does not exist.")

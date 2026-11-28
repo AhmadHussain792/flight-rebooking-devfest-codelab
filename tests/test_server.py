@@ -91,3 +91,13 @@ async def test_vouchers_tool_appears_only_when_enabled(monkeypatch):
     async with Client(build_server()) as client:
         names = sorted(t.name for t in (await client.list_tools()).tools)
     assert names == sorted(READ_AND_REBOOK + ["issue_hotel_voucher"])
+
+
+def test_parallel_rebooks_all_land():
+    """Agents often make several calls at once; each must get its own request id."""
+    from concurrent.futures import ThreadPoolExecutor
+    refs = ["BK1043", "BK1044", "BK1045", "BK1046", "BK1047", "BK1048"]
+    with ThreadPoolExecutor(6) as pool:
+        list(pool.map(lambda r: rebook_passenger(r, "LR320", "priority"), refs))
+    with db.connect() as c:
+        assert c.execute("SELECT COUNT(DISTINCT request_id) FROM rebooking_requests").fetchone()[0] == 6

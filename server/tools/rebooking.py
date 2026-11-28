@@ -19,7 +19,7 @@ def rebook_passenger(booking_ref: str, new_flight: str, reason: str) -> str:
     ref, flight = booking_ref.strip().upper(), new_flight.strip().upper()
     if UPGRADE_WORDS.search(reason or ""):
         raise ToolError("Refused: cabin upgrades are not allowed when rebooking after a disruption.")
-    with db.connect() as conn:
+    with db.connect(write=True) as conn:
         b = conn.execute(
             "SELECT b.status, f.destination, f.status AS flight_status FROM bookings b "
             "JOIN flights f ON f.flight_no = b.flight_no WHERE b.booking_ref = ?", (ref,)).fetchone()

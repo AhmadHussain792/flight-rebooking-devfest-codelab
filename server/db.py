@@ -19,19 +19,23 @@ CITY_TO_CODE = {"tokyo": "NRT", "narita": "NRT", "singapore": "SIN", "taipei": "
 
 
 @contextmanager
-def connect(path: Path | None = None):
-    """Open the database for one tool call: commit on success, always close. Rows behave like dicts."""
+def connect(path: Path | None = None, write: bool = False):
+    """Open the database for one tool call and always close it. Rows behave like dicts.
+
+    write=True takes the write lock first, so parallel tool calls queue up instead of clashing.
+    """
     p = Path(path or os.environ.get("AIRLINE_DB", DB_PATH))
     if not p.exists():
         reset(p)
-    conn = sqlite3.connect(p, timeout=10)
+    conn = sqlite3.connect(p, timeout=15, isolation_level=None)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("BEGIN IMMEDIATE" if write else "BEGIN")
     try:
         yield conn
-        conn.commit()
+        conn.execute("COMMIT")
     except BaseException:
-        conn.rollback()
+        conn.execute("ROLLBACK")
         raise
     finally:
         conn.close()
