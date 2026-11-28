@@ -1,0 +1,4 @@
+*
+!server/
+server/db/airline.db*
+**/__pycache__

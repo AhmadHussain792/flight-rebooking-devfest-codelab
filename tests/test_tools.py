@@ -53,3 +53,14 @@ def test_connect_antigravity_keeps_other_servers_and_backs_up(tmp_path):
     assert set(data["mcpServers"]) == {"bigquery", "lions-rock-airways"}
     assert json.loads(backup.read_text())["mcpServers"].keys() == {"bigquery"}
     assert connect(tmp_path / "new" / "mcp_config.json") is None
+
+
+def test_speaker_assets():
+    from pathlib import Path
+    import importlib.util
+    root = Path(__file__).resolve().parent.parent
+    spec = importlib.util.spec_from_file_location("warm_run", root / "speaker/warm_run.py")
+    spec.loader.exec_module(importlib.util.module_from_spec(spec))          # imports resolve
+    deploy = (root / "speaker/deploy-cloudrun.sh").read_text(encoding="utf-8")
+    assert "--no-allow-unauthenticated" in deploy
+    assert " --allow-unauthenticated" not in deploy.replace("--no-allow-unauthenticated", "")
