@@ -12,8 +12,8 @@ Follow the attendee page step by step (`attendee-doc/index.html`). Everything ru
 ## Quick start (Cloud Shell)
 
 ```bash
-git clone https://github.com/gdgoc-polyu/lions-rock-airways.git
-cd lions-rock-airways
+git clone https://github.com/gdgoc-polyu/flight-rebooking-devfest-codelab.git
+cd flight-rebooking-devfest-codelab
 ./setup.sh            # project, APIs, packages, database, .env (about 2 minutes)
 ./run-server.sh       # Tab 1: the airline MCP server on localhost:8080
 ./check.sh            # Tab 2: everything green?

@@ -1,5 +1,5 @@
 [project]
-name = "lions-rock-airways"
+name = "flight-rebooking-devfest-codelab"
 version = "0.1.0"
 description = "DevFest HK 2026 codelab: an airline MCP server and an ADK agent team for Typhoon Signal 8."
 requires-python = ">=3.11"
