@@ -111,8 +111,12 @@ def main():
     check(html.index('id="bonus"') < html.index('id="cleanup"'), "Bonus must come before Clean up (cleanup stops the server)")
     check("Handle flight LR318 only" in c.sections.get("trace", ""), "step 5 must scope the run to one flight (fewer approval cards)")
     check("approve 3" in c.sections.get("team", ""), "step 4 must say attendees needn't answer every card")
-    check("approval" in c.sections.get("newtool", "") and "Do not rebook anyone" in c.sections.get("newtool", ""),
-          "step 6 must warn vouchers need approval and keep the team from rebooking again")
+    check("approval" in c.sections.get("newtool", "") and "Handle flight LR318 again" in c.sections.get("newtool", ""),
+          "step 6 must warn vouchers need approval and rerun the team on LR318 only")
+    check("PENDING_APPROVAL or APPROVED" in c.sections.get("newtool", ""),
+          "step 6 prompt must match the server: no voucher while a rebooking request is pending or approved")
+    check("pick <b>disruption</b>" in html, "bonus question goes to the disruption agent, not the whole team")
+    check("PLACEHOLDER" not in c.sections.get("cleanup", ""), "cleanup.sh exists now; no placeholder")
     for sid in ("agent", "team", "trace", "newtool"):
         check("./run-agents.sh" in c.sections.get(sid, ""), f"#{sid} should start the chat with ./run-agents.sh")
     check("issue_hotel_voucher'] }" not in html and "allow: ['rebook_passenger', 'issue_hotel_voucher']" in html,

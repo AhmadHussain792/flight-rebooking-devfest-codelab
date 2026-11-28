@@ -409,12 +409,12 @@ const VIZ = {
 
   approval(el) {
     const PROPOSALS = [
-      { call: 'rebook_passenger(booking_ref="BK1042", new_flight="LR103", reason="onward connection to Honolulu")', ok: true,
+      { call: 'rebook_passenger(booking_ref="BK1001", new_flight="LR103", reason="onward connection to Honolulu")', ok: true,
         good: 'This one was right: first Tokyo flight, connection kept.' },
-      { call: 'rebook_passenger(booking_ref="BK1188", new_flight="LR207", reason="first free seat to Singapore, departs 06:05")', ok: false,
+      { call: 'rebook_passenger(booking_ref="BK1036", new_flight="LR207", reason="first free seat to Singapore, departs 07:45")', ok: false,
         ctx: 'Passenger note: travelling with a 3-month-old baby. (A made-up example, not in your data.)',
-        good: 'This passes every rule in code. But a 06:05 departure means leaving home at 03:30 with a newborn, and the 10:30 flight has seats. A person spots this. Code doesn\'t.' },
-      { call: 'rebook_passenger(booking_ref="BK1120", new_flight="LR320", reason="Gold member, first Taipei flight")', ok: true,
+        good: 'This passes every rule in code. But a 07:45 departure means leaving for the airport before 05:00 with a newborn, and the 12:15 flight has seats. A person spots this. Code doesn\'t.' },
+      { call: 'rebook_passenger(booking_ref="BK1044", new_flight="LR320", reason="Gold member, first Taipei flight")', ok: true,
         good: 'Fine. A Gold member goes on the first Taipei flight, as the rulebook says.' },
     ];
     const T = timers();
@@ -550,7 +550,7 @@ const VIZ = {
   tools(el) {
     const list = $('.tl-list', el), code = $('.agentcode', el), diff = $('[data-diff]', el), btns = $$('[data-mode]', el);
     const BASE = ['get_disrupted_flights', 'get_affected_passengers', 'find_available_seats', 'rebook_passenger'];
-    code.innerHTML = esc('executor_tools = McpToolset(\n    connection_params=AIRLINE_MCP,\n    tool_filter=[\n        "rebook_passenger",\n') +
+    code.innerHTML = esc('McpToolset(\n    connection_params=AIRLINE_SERVER,\n    tool_filter=[\n        "rebook_passenger",\n') +
       '<span class="hl">' + esc('        "issue_hotel_voucher",') + '</span>' + esc('\n    ],\n    require_confirmation=True,\n)');
     function render(mode) {
       list.innerHTML = BASE.map((t) => `<li>${t}</li>`).join('') +

@@ -42,19 +42,24 @@ ends with "do not change other files". Every `agy` step has a skip path:
 
 Three `agy` prompts total (free tier is rate-limited).
 
-## What the repo must match (decided while building the page)
+## What the repo does (built 2026-11-28, same repo)
 - Checkpoints are named after the page step they complete: `checkpoints/step3` (Disruption filter),
-  `step4` (team + approval), `step6` (voucher tool). No step5 checkpoint: tracing adds no code.
-- Repo ships all four team members from the start; only `TODO(agy)` gaps are missing.
-- New script `run-agents.sh`: runs `adk web --port 8000 agents` with chat sessions saved to SQLite
-  (so `tools/cost_report.py` can read a finished run); `--trace` adds `--otel_to_cloud`.
-- Executor's `McpToolset` allow-list = `["rebook_passenger", "issue_hotel_voucher"]`; the step-4 prompt adds
+  `step4` (+ approval on the Executor), `step6` (+ voucher tool). Each includes the earlier ones. No step5.
+- All four team members ship from the start; only the `TODO(agy)` gaps are missing (`agents/disruption.py`,
+  `agents/executor.py`, `server/tools/vouchers.py`).
+- `run-agents.sh` runs `adk web --port 8000 --session_service_uri sqlite:///.adk/sessions.db apps`
+  (the `apps/` folder holds the two chat apps `disruption` and `airline_team`; team code lives in `agents/`).
+  `--trace` adds `--otel_to_cloud`. stdin is detached so adk web never stops to ask about telemetry.
+- Executor allow-list = `["rebook_passenger", "issue_hotel_voucher"]`; the step-4 prompt adds
   `require_confirmation=True` to that toolset, so voucher calls need approval too.
-- Status values used by the step-6 prompt: flights.status `CANCELLED`; rebooking_requests.status `APPROVED`;
-  hotel_vouchers.status `ISSUED`.
-- Step 4 run shows ~45 confirmation cards (one per passenger): attendees approve 3, reject 1, move on.
-  Steps 5–6 scope to LR318 to keep card counts small.
-- New script `cleanup.sh` (name still a placeholder).
+- Status values: flights `SCHEDULED`/`DELAYED`/`CANCELLED`; bookings `CONFIRMED`/`REBOOKED`;
+  rebooking_requests `PENDING_APPROVAL` (the only value software writes); hotel_vouchers `ISSUED`.
+  A voucher is refused while the booking has a `PENDING_APPROVAL` or `APPROVED` request.
+- Step 4 shows one card per proposed rebooking (45): approve 3, reject 1. Steps 5-6 scope to LR318.
+  Step 6 reruns LR318: the Planner skips bookings that already have a request; the Executor gives the
+  rest a voucher.
+- Bonus delay question goes to the `disruption` agent (a question, not a job for the whole team).
+- `cleanup.sh` stops ports 8080 and 8000 and prints how to delete the project.
 
 ## Left to the builder
 Exact wording, visual details, placeholder outputs, file/function names consistent with the build spec.
