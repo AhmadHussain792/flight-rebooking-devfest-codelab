@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+server/db/airline.db*
+.vouchers-enabled
+.adk/
+agents/.adk/
+apps/**/.adk/
+*.log
+.pytest_cache/
