@@ -93,8 +93,6 @@ main { padding: 40px 48px 80px; }
 .stat { border-radius: 12px; padding: 14px 16px; background: var(--c-bg); }
 .stat b { display: block; font-size: 28px; line-height: 1.1; color: var(--c); }
 .stat span { font-size: 13.5px; color: var(--ink-2); line-height: 1.35; display: block; margin-top: 4px; }
-.howto { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; color: var(--muted); margin-top: 6px; }
-.howto span { display: inline-flex; align-items: center; gap: 6px; }
 .legend-sw { width: 14px; height: 14px; border-radius: 4px; display: inline-block; border: 1px solid var(--line); }
 
 /* ---------- Step ---------- */
@@ -256,7 +254,6 @@ details.fix .body p { margin: 0 0 8px; }
 .place .ico { font-size: 22px; line-height: 1; }
 .place b { font-size: 15.5px; }
 .place span { font-size: 13px; color: var(--muted); line-height: 1.35; }
-.place .pay { margin-top: auto; font-size: 12px; font-weight: 700; color: var(--c); }
 .where-sub { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .tabs-mock { margin-top: 18px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .tabs-mock .bar { display: flex; gap: 2px; background: #e8eaed; padding: 6px 6px 0; }
