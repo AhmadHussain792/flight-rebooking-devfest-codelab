@@ -499,10 +499,16 @@ footer.foot .credit { margin: 0; padding: 0; }
   <p>Lion's Rock Airways (a made-up airline) has cancelled every departure after 19:00. Three flights are grounded: <b>LR101</b> to Tokyo, <b>LR205</b> to Singapore and <b>LR318</b> to Taipei. The passengers need new seats tomorrow morning, and there aren't enough to go round.</p>
   <p>In the next 30 minutes you'll build a small team of AI agents that sorts this out. The agents work through an <b>MCP server</b>, which is the airline's systems wrapped up so any AI app can use them. Nothing changes until <b>you approve it</b>.</p>
   <div class="stats">
-    <div class="stat" data-color="red"><b>3</b><span>Flights cancelled</span></div>
-    <div class="stat" data-color="blue"><b>~60</b><span>Passengers to rebook</span></div>
-    <div class="stat" data-color="green"><b>~45</b><span>Free seats tomorrow morning</span></div>
-    <div class="stat" data-color="yellow"><b>1</b><span>Night until the typhoon passes</span></div>
+    <div class="stat" data-color="red"><b>3</b><span>flights cancelled</span></div>
+    <div class="stat" data-color="blue"><b>~60</b><span>passengers to rebook</span></div>
+    <div class="stat" data-color="green"><b>~45</b><span>free seats tomorrow morning</span></div>
+    <div class="stat" data-color="yellow"><b>1</b><span>night until the typhoon passes</span></div>
+  </div>
+  <div class="howto">
+    <span>Every step has three parts:</span>
+    <span><i class="legend-sw" style="background:var(--g-blue);border:0"></i><b>Why</b>: what's going on, in plain English</span>
+    <span><i class="legend-sw" style="background:var(--g-yellow);border:0"></i><b>Try it</b>: click the picture</span>
+    <span><i class="legend-sw" style="background:var(--g-green);border:0"></i><b>Do it</b>: copy and paste</span>
   </div>
 </header>
 
@@ -528,20 +534,21 @@ footer.foot .credit { margin: 0; padding: 0; }
 <section class="step" id="setup" data-color="blue">
   <div class="step-head"><div class="badge">1</div><h2>Set up Cloud Shell</h2><div class="chips"><span class="chip">5 min</span></div></div>
   <p class="why"><strong>Cloud Shell</strong> is a free Linux computer that runs in your browser. The airline's server, your agents and the Antigravity coding assistant all run there. Your laptop just shows the screen.</p>
+  <p class="why">The only thing that costs money is the AI model doing its thinking. That's billed to <strong>your own Google Cloud project</strong> and paid with your event credits. This workshop uses a tiny amount.</p>
 
   <div class="viz" data-viz="where">
     <div class="viz-head"><h3>Where does everything run?</h3><span class="hint">Click a box</span></div>
     <div class="where-grid">
-      <button class="place" data-place="laptop" data-color="yellow"><span class="ico" aria-hidden="true">💻</span><b>Your laptop</b><span>Only Chrome</span></button>
+      <button class="place" data-place="laptop" data-color="yellow"><span class="ico" aria-hidden="true">💻</span><b>Your laptop</b><span>Only Chrome</span><span class="pay">Free</span></button>
       <div class="arrow" aria-hidden="true">→</div>
-      <button class="place" data-place="shell" data-color="blue"><span class="ico" aria-hidden="true">🖥️</span><b>Cloud Shell</b><span>MCP server · agents · Antigravity CLI</span></button>
+      <button class="place" data-place="shell" data-color="blue"><span class="ico" aria-hidden="true">🖥️</span><b>Cloud Shell</b><span>MCP server · agents · Antigravity CLI</span><span class="pay">Free</span></button>
       <div class="arrow" aria-hidden="true">→</div>
       <div class="where-sub" style="grid-template-columns:1fr">
-        <button class="place" data-place="project" data-color="green"><span class="ico" aria-hidden="true">☁️</span><b>Your Cloud project</b><span>Gemini model calls · traces</span></button>
-        <button class="place" data-place="account" data-color="red"><span class="ico" aria-hidden="true">✨</span><b>Your Google account</b><span>Antigravity's AI</span></button>
+        <button class="place" data-place="project" data-color="green"><span class="ico" aria-hidden="true">☁️</span><b>Your Cloud project</b><span>Gemini model calls · traces</span><span class="pay">Event credits</span></button>
+        <button class="place" data-place="account" data-color="red"><span class="ico" aria-hidden="true">✨</span><b>Your Google account</b><span>Antigravity's AI</span><span class="pay">Free tier</span></button>
       </div>
     </div>
-    <div class="detail" aria-live="polite"><p class="muted">Click a box to see what runs there.</p></div>
+    <div class="detail" aria-live="polite"><p class="muted">Click a box to see what runs there and its cost.</p></div>
 
     <div class="tabs-mock" aria-label="Cloud Shell with two tabs">
       <div class="bar"><span class="tab cur">Tab 1 · server</span><span class="tab">Tab 2 · agents</span><span class="tab plus">+</span></div>
@@ -1078,16 +1085,16 @@ const VIZ = {
   where(el) {
     const INFO = {
       laptop: ['Your laptop', 'Runs only Chrome. Nothing gets installed. If your laptop dies, open Cloud Shell on another computer and carry on.', 'Free'],
-      shell: ['Cloud Shell', 'A small Linux computer Google gives you in the browser. The MCP server (port 8080), the agents\' web chat (port 8000), the airline database and the <code>agy</code> CLI all run here.'],
-      project: ['Your Google Cloud project', 'Your agents send their thinking to Gemini models here, and the traces you open in step 5 are saved here.'],
-      account: ['Your Google account', 'Antigravity, the AI that writes code when you paste a prompt, runs on your personal Google account.'],
+      shell: ['Cloud Shell', 'A small Linux computer Google gives you in the browser. The MCP server (port 8080), the agents\' web chat (port 8000), the airline database and the <code>agy</code> CLI all run here.', 'Free. Cloud Shell has no charge.'],
+      project: ['Your Google Cloud project', 'Your agents send their thinking to Gemini models here, and the traces you open in step 5 are saved here.', 'Paid from your event credits. A full run costs about a cent.'],
+      account: ['Your Google account', 'Antigravity, the AI that writes code when you paste a prompt, runs on your personal Google account.', 'Antigravity\'s free tier. It has a rate limit, which is why each Antigravity step has a skip command.'],
     };
     const places = $$('.place', el); const detail = $('.detail', el);
     places.forEach((p) => p.addEventListener('click', () => {
       setPressed(places, p);
       const [t, body, pay] = INFO[p.dataset.place];
       detail.style.borderLeftColor = getComputedStyle(p).getPropertyValue('--c');
-      detail.innerHTML = `<h4>${t}</h4><p>${body}</p>`;
+      detail.innerHTML = `<h4>${t}</h4><p>${body}</p><p><b>Cost:</b> ${pay}</p>`;
     }));
   },
 
