@@ -953,12 +953,23 @@ function initNav() {
   const links = $$('#nav a');
   const byId = Object.fromEntries(links.map((a) => [a.getAttribute('href').slice(1), a]));
   if (!('IntersectionObserver' in window)) return;
+  const bar = $('#side');
+  /* Scroll only the nav bar, never the page. scrollIntoView() also scrolls the window, and on narrow
+     screens the sticky top bar sits inside html's scroll-padding-top, so every step change yanked the
+     page back up ~56px while the reader was scrolling down. */
+  function reveal(a) {
+    const b = bar.getBoundingClientRect(), r = a.getBoundingClientRect(), pad = 12;
+    let dx = 0, dy = 0;
+    if (r.left < b.left) dx = r.left - b.left - pad; else if (r.right > b.right) dx = r.right - b.right + pad;
+    if (r.top < b.top) dy = r.top - b.top - pad; else if (r.bottom > b.bottom) dy = r.bottom - b.bottom + pad;
+    if (dx || dy) bar.scrollBy({ left: dx, top: dy, behavior: reduced ? 'auto' : 'smooth' });
+  }
   const io = new IntersectionObserver((entries) => {
     entries.forEach((e) => {
       if (!e.isIntersecting) return;
       links.forEach((a) => a.classList.remove('on'));
       const a = byId[e.target.id];
-      if (a) { a.classList.add('on'); a.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+      if (a) { a.classList.add('on'); reveal(a); }
     });
   }, { rootMargin: '-35% 0px -60% 0px' });
   $$('section.step').forEach((s) => io.observe(s));
