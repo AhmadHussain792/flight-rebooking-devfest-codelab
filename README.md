@@ -1,11 +1,11 @@
 # Lion's Rock Airways
 
-Hands-on code for **Building Agentic AI Systems with Google Cloud MCP and Vertex AI**, DevFest Hong Kong 2026
-(5 Dec 2026, HKPC Academy).
+Hands-on code for **Building Agentic AI Systems with Google Cloud MCP and Vertex AI**, DevFest Hong Kong 2026.
 
-It is Friday 17:40 and Typhoon Signal No. 8 is up. Lion's Rock Airways (fictional) cancels every departure after
-19:00: three flights, 60 passengers, and only 45 free seats tomorrow morning. You run an airline MCP server and a
-small team of AI agents that sorts it out, with you approving every change.
+> **Scenario**
+> It is Friday 17:40 and Typhoon Signal No. 8 is up. Lion's Rock Airways (fictional) cancels every departure after
+> 19:00: three flights, 60 passengers, and only 45 free seats tomorrow morning. You run an airline MCP server and a
+> small team of AI agents that sorts it out, with you approving every change.
 
 Follow the attendee page step by step (`attendee-doc/index.html`). Everything runs in your own Cloud Shell.
 

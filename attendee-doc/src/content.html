@@ -54,7 +54,7 @@
     <div class="viz-head"><h3>Ready?</h3><span class="hint">Click to tick</span></div>
     <ul class="checks">
       <li><button data-key="gmail">A personal Gmail account<small>Not school or work, because those often block Cloud.</small></button></li>
-      <li><button data-key="credits">Event credits claimed<small>Use the link on the door slide.</small></button></li>
+      <li><button data-key="project">Workshop project selected<small>Use the Google Cloud project provided for this session.</small></button></li>
       <li><button data-key="chrome">Chrome, signed in with that Gmail<small>Use one account only, to avoid mix-ups.</small></button></li>
       <li><button data-key="shell">Cloud Shell opened once<small>At shell.cloud.google.com, so the first-time setup is done.</small></button></li>
       <li><button data-key="battery">Laptop charged<small>Or sit near a socket.</small></button></li>
@@ -82,7 +82,7 @@
         <button class="place" data-place="account" data-color="red"><span class="ico" aria-hidden="true">✨</span><b>Your Google account</b><span>Antigravity's AI</span><span class="pay">Free tier</span></button>
       </div>
     </div>
-    <div class="detail" aria-live="polite"><p class="muted">Click a box to see what runs there and who pays.</p></div>
+    <div class="detail" aria-live="polite"><p class="muted">Click a box to see what runs there and its cost.</p></div>
 
     <div class="tabs-mock" aria-label="Cloud Shell with two tabs">
       <div class="bar"><span class="tab cur">Tab 1 · server</span><span class="tab">Tab 2 · agents</span><span class="tab plus">+</span></div>
@@ -94,7 +94,7 @@
 
   <div class="part-label">Do it</div>
   <ol class="actions">
-    <li><p><span class="where-tag web">Browser</span>Open <a href="https://shell.cloud.google.com" target="_blank" rel="noopener">shell.cloud.google.com</a>. If it asks you to choose a project, pick the one that has your event credits.</p></li>
+    <li><p><span class="where-tag web">Browser</span>Open <a href="https://shell.cloud.google.com" target="_blank" rel="noopener">shell.cloud.google.com</a>. If it asks you to choose a project, select the Google Cloud project provided for this workshop.</p></li>
     <li><p><span class="where-tag t1">Tab 1</span>Download the workshop code and run the setup script. It enables the Google Cloud services you need, installs everything and loads the airline's data. It takes about 3 minutes and is safe to run again.</p>
       <div class="code"><pre class="copy">git clone https://github.com/AhmadHussain792/flight-rebooking-devfest-codelab.git
 cd flight-rebooking-devfest-codelab
@@ -124,7 +124,7 @@ agy</pre></div>
   <details class="fix"><summary>If it fails</summary><div class="body">
     <p><b>Any red ❌:</b> run the checker below. Then raise your hand and show the output to a helper.</p>
     <div class="code"><pre class="copy">./check.sh</pre></div>
-    <p><b>"Billing not enabled":</b> your credits aren't linked to this project yet. Claim them again from the door slide's link, then rerun <code>./setup.sh</code>.</p>
+    <p><b>"Billing not enabled":</b> make sure Cloud Shell is using the Google Cloud project provided for this workshop, then rerun <code>./setup.sh</code>. If it still fails, ask a helper.</p>
     <p><b><code>agy</code> sign-in doesn't work:</b> no problem. Skip it and watch the speaker's screen for the Antigravity parts. Every Antigravity step has a skip command.</p>
   </div></details>
 </section>

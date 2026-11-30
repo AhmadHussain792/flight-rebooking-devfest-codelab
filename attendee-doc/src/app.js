@@ -188,7 +188,7 @@ const VIZ = {
       setPressed(places, p);
       const [t, body, pay] = INFO[p.dataset.place];
       detail.style.borderLeftColor = getComputedStyle(p).getPropertyValue('--c');
-      detail.innerHTML = `<h4>${t}</h4><p>${body}</p><p><b>Who pays:</b> ${pay}</p>`;
+      detail.innerHTML = `<h4>${t}</h4><p>${body}</p><p><b>Cost:</b> ${pay}</p>`;
     }));
   },
 

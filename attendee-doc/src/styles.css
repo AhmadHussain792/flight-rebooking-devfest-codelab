@@ -1,6 +1,6 @@
 /* Lion's Rock Airways hands-on — attendee page.
    Theme shared with the session deck and the mind-map reference:
-   light grey canvas, outlined white cards, Google colours as pastel fills. */
+   light grey canvas, subtly tinted content cards, Google colours as pastel fills. */
 :root {
   --g-blue: #4285F4;  --g-red: #EA4335;  --g-yellow: #FBBC04;  --g-green: #34A853;
   /* text-safe strong tones + pastel fills */
@@ -13,8 +13,10 @@
   --muted: #5f6b7a;
   --line: #d6dce4;
   --line-2: #e8ecf1;
-  --bg: #f6f7f9;
+  --bg: #f3f2f9;
   --card: #ffffff;
+  --surface-tint: #f8f7fc;
+  --surface-shadow: 0 4px 14px rgba(57, 48, 89, .12), 0 1px 3px rgba(57, 48, 89, .08);
   --code-bg: #f1f3f4;
   --term-bg: #1f2329;
   --font: "Google Sans", "Google Sans Text", "Product Sans", -apple-system, BlinkMacSystemFont, "Segoe UI",
@@ -83,7 +85,7 @@ main { padding: 40px 48px 80px; }
 .col { max-width: 880px; margin: 0 auto; }
 
 /* ---------- Hero ---------- */
-.hero { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 34px 36px 30px; margin-bottom: 56px; }
+.hero { background: var(--surface-tint); border: 1px solid var(--line); border-radius: 20px; padding: 34px 36px 30px; margin-bottom: 56px; box-shadow: var(--surface-shadow); }
 .hero .eyebrow { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px; }
 .hero h1 { font-size: 34px; margin: 0 0 12px; }
 .hero p { margin: 0 0 12px; color: var(--ink-2); max-width: 680px; }
@@ -119,8 +121,8 @@ main { padding: 40px 48px 80px; }
 
 /* ---------- Visual card ---------- */
 .viz {
-  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
-  padding: 20px 22px 22px; margin: 18px 0 8px; position: relative;
+  background: var(--surface-tint); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 20px 22px 22px; margin: 18px 0 8px; position: relative; box-shadow: var(--surface-shadow);
 }
 .viz-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
 .viz-head h3 { font-size: 17px; margin: 0; }
@@ -211,7 +213,7 @@ pre.copy.adk::before {
 .see .cap { font-size: 14px; color: var(--muted); margin: 0 0 6px; }
 
 /* ---------- If it fails / catch-up ---------- */
-details.fix { border: 1px solid var(--line); border-radius: 12px; background: var(--card); margin: 10px 0; }
+details.fix { border: 1px solid var(--line); border-radius: 12px; background: var(--surface-tint); margin: 10px 0; box-shadow: var(--surface-shadow); }
 details.fix summary { cursor: pointer; padding: 12px 16px; font-weight: 600; font-size: 15.5px; list-style: none; display: flex; gap: 10px; align-items: center; }
 details.fix summary::-webkit-details-marker { display: none; }
 details.fix summary::before { content: "+"; width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; background: var(--red-bg); color: var(--red); font-weight: 700; }
@@ -220,7 +222,7 @@ details.fix .body { padding: 0 16px 14px 48px; font-size: 15.5px; }
 details.fix .body p { margin: 0 0 8px; }
 .catchup {
   display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: center; margin-top: 18px;
-  padding: 14px 16px; border-radius: 12px; border: 1.5px dashed var(--line); background: var(--card);
+  padding: 14px 16px; border-radius: 12px; border: 1.5px dashed var(--line); background: var(--surface-tint); box-shadow: var(--surface-shadow);
 }
 .catchup .lbl { font-weight: 700; font-size: 15px; }
 .catchup p { margin: 0; font-size: 14.5px; color: var(--muted); grid-column: 1 / -1; }
