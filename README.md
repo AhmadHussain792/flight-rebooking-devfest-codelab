@@ -7,7 +7,8 @@ Hands-on code for **Building Agentic AI Systems with Google Cloud MCP and Vertex
 > 19:00: three flights, 60 passengers, and only 45 free seats tomorrow morning. You run an airline MCP server and a
 > small team of AI agents that sorts it out, with you approving every change.
 
-Follow the attendee page step by step (`attendee-doc/index.html`). Everything runs in your own Cloud Shell.
+Follow the attendee page step by step: **https://ahmadhussain792.github.io/flight-rebooking-devfest-codelab/**
+(source: `attendee-doc/index.html`). Everything runs in your own Cloud Shell.
 
 ## Quick start (Cloud Shell)
 
