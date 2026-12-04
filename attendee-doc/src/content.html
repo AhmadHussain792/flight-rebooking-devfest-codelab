@@ -60,7 +60,7 @@
   <div class="part-label">Do it</div>
   <ol class="actions">
     <li><p><span class="where-tag web">Browser</span>Open <a href="https://console.cloud.google.com" target="_blank" rel="noopener">console.cloud.google.com</a> and check the picture at the top right is your personal Gmail. The first time, Google asks for your country and asks you to accept the <b>Terms of Service</b>. Accept them. If you see an offer to start a <b>Free Trial</b>, you can skip it, because it asks for a credit card and you don't need one.</p></li>
-    <li><p><span class="where-tag web">Browser</span>Claim the event credits with the link from the organisers: <span class="ph">PLACEHOLDER</span> <i>credits link goes here</i>. Sign in with the same Gmail and follow the steps. This creates a billing account with the credits on it, usually called <b>Google Cloud Platform Trial Billing Account</b>.</p>
+    <li><p><span class="where-tag web">Browser</span>Redeem your event credits. The GDG organisers email you a credits code before the event. Follow the steps in that email, signed in with the same Gmail. This creates a billing account with the credits on it, usually called <b>Google Cloud Platform Trial Billing Account</b>.</p>
       <p style="font-size:14px;color:var(--muted);margin-top:6px">If you're asked for a credit card, stop. You're on the Free Trial page, not the event credits page.</p></li>
     <li><p><span class="where-tag web">Browser</span>Create your project at <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">console.cloud.google.com/projectcreate</a>:</p>
       <ul class="sub-steps">
@@ -228,12 +228,14 @@ Resource: policy://rebooking
     </li>
   </ol>
   <div class="see">
-    <p class="cap">You should see <span class="ph">PLACEHOLDER</span>: the agent's answer in the chat. Tab 1 shows its two tools being used four times.</p>
+    <p class="cap">You should see an answer like this in the chat. One tool call is enough, because <code>get_disrupted_flights</code> already counts the passengers.</p>
+<div class="term">The cancelled flights departing after 19:00 are:
+1. <span class="hi">LR101</span> to NRT (Departure: 19:30) — 22 passengers
+2. <span class="hi">LR205</span> to SIN (Departure: 20:10) — 20 passengers
+3. <span class="hi">LR318</span> to TPE (Departure: 21:00) — 17 passengers</div>
+    <p class="cap">And in Tab 1, the MCP server logs the call:</p>
 <div class="term"><span class="dim">[17:41:01]</span> <span class="hi">tools/list</span> get_disrupted_flights, get_affected_passengers, find_available_seats, rebook_passenger
-<span class="dim">[17:41:02]</span> <span class="hi">tools/call</span> get_disrupted_flights    after_time=19:00  <span class="ok">ok</span> <span class="dim">593 chars (4 ms)</span>
-<span class="dim">[17:41:03]</span> <span class="hi">tools/call</span> get_affected_passengers  flight_no=LR101  <span class="ok">ok</span> <span class="dim">(3 ms)</span>
-<span class="dim">[17:41:03]</span> <span class="hi">tools/call</span> get_affected_passengers  flight_no=LR205  <span class="ok">ok</span> <span class="dim">(3 ms)</span>
-<span class="dim">[17:41:03]</span> <span class="hi">tools/call</span> get_affected_passengers  flight_no=LR318  <span class="ok">ok</span> <span class="dim">(3 ms)</span></div>
+<span class="dim">[17:41:02]</span> <span class="hi">tools/call</span> get_disrupted_flights    after_time=19:00  <span class="ok">ok</span> <span class="dim">593 chars (4 ms)</span></div>
   </div>
   <details class="fix"><summary>If it fails</summary><div class="body">
     <p><b>The agent says it can't find any tools:</b> The filter may have a typo. Use the catch-up command below to get the finished file.</p>
@@ -302,7 +304,7 @@ Resource: policy://rebooking
     </li>
     <li><p><span class="where-tag web">adk web</span>Give the team its job. Watch Tab 1 as the tool calls come in.</p>
       <div class="code"><pre class="copy adk">Signal 8 is up. Handle all cancelled evening departures.</pre></div>
-      <p style="margin-top:8px">You'll get <b>one confirmation card per passenger</b>, about 45 in all. You don't need to answer them all. Read a few, <b>approve 3</b> that look right and <b>reject 1</b> to see what happens. Then move on.</p>
+      <p style="margin-top:8px">Confirmation cards arrive <b>one at a time</b>, one per passenger: answer a card and the next one appears. There are about 45 in all, and you don't need to answer them all. Read each one, <b>approve 3</b> that look right and <b>reject 1</b> to see what happens. Then move on.</p>
     </li>
   </ol>
   <div class="see">
@@ -328,7 +330,7 @@ Resource: policy://rebooking
 <section class="step" id="trace" data-color="blue">
   <div class="step-head"><div class="badge">5</div><h2>See what happened, and what it cost</h2><div class="chips"><span class="chip">4 min</span></div></div>
   <p class="why">When four team members share a job, you need a record of <strong>who did what</strong>: which agent ran, which tools it called, how long each part took and how many <strong>tokens</strong> (bits of text) each model read and wrote. Tokens are what you pay for.</p>
-  <p class="why">ADK can send this record to <strong>Cloud Trace</strong> in your own project. Each bar below is one piece of work. Longer bars took longer.</p>
+  <p class="why">ADK keeps this record, called a <strong>trace</strong>, for every run, and adk web shows it right next to the chat. Each bar below is one piece of work. Longer bars took longer.</p>
 
   <div class="viz" data-viz="trace">
     <div class="viz-head"><h3>One run, as a trace</h3><span class="hint">Click a bar</span></div>
@@ -348,29 +350,37 @@ Resource: policy://rebooking
 
   <div class="part-label">Do it</div>
   <ol class="actions">
-    <li><p><span class="where-tag t2">Tab 2</span>Stop the web chat with <b>Ctrl+C</b>. Reset the airline's data so you can run the job again, then restart the chat with tracing switched on. <code>--trace</code> makes the script add <code>adk web --otel_to_cloud</code>, which sends the record to Cloud Trace.</p>
+    <li><p><span class="where-tag t2">Tab 2</span>Stop the web chat with <b>Ctrl+C</b>. Reset the airline's data so you can run the job again, then restart the chat with tracing switched on. <code>--trace</code> makes the script add <code>adk web --otel_to_cloud</code>, which also sends the record to your Google Cloud project.</p>
       <div class="code"><pre class="copy">./reset.sh
 ./run-agents.sh --trace</pre></div>
     </li>
-    <li><p><span class="where-tag web">adk web</span>This time, give the team one flight only, so there are fewer cards. Approve or reject each card.</p>
+    <li><p><span class="where-tag web">adk web</span>This time, give the team one flight only, so there are fewer cards. Approve or reject each card as it appears.</p>
       <div class="code"><pre class="copy adk">Signal 8 is up. Handle flight LR318 only.</pre></div>
     </li>
-    <li><p><span class="where-tag web">Browser</span>Open <a href="https://console.cloud.google.com/traces/list" target="_blank" rel="noopener">Cloud Trace</a> and click the newest trace. It can take a minute or two to appear. <span class="ph">PLACEHOLDER</span> We'll confirm the exact wait at rehearsal.</p></li>
+    <li><p><span class="where-tag web">adk web</span>At the top of the chat, switch <b>Events</b> to <b>Traces</b>. Under each message you sent you now see its trace: which agent ran, each model and tool call, and how long each one took. Your first message shows the whole team. Each card you answered shows the Executor's part.</p>
+      <p style="font-size:14px;color:var(--muted);margin-top:6px"><b>Cloud Trace</b>, in the Google Cloud console, offers a more detailed look at these same traces as well.</p></li>
     <li><p><span class="where-tag t2">Tab 2</span>Stop the chat with <b>Ctrl+C</b> and print the cost report. The chat saves its sessions, so the report can read the run you just did.</p>
       <div class="code"><pre class="copy">uv run tools/cost_report.py</pre></div>
     </li>
   </ol>
   <div class="see">
-    <p class="cap">You should see something like this <span class="ph">EXAMPLE</span> Your numbers will differ.</p>
-<div class="term">Agent                Model         Tokens in  Tokens out      Cost  All strong
-disruption_agent     small             4,120         610   $0.0007     $0.0031
-rebooking_planner    strong           18,900       3,240   $0.0138     $0.0138
-policy_check         plain code, no AI     0           0   $0.0000     $0.0000
-rebooking_executor   small             6,300       1,880   $0.0014     $0.0072
-<span class="hi">Total                                              $0.0159     $0.0241</span></div>
+    <p class="cap">You should see something like this. Your numbers will differ.</p>
+<div class="term nowrap">Cost of the latest airline_team run (session 0c81ebb2)
+
+Agent                Model                    Calls  Tokens in Tokens out      Cost  All strong
+<span class="dim">-----------------------------------------------------------------------------------------------</span>
+disruption_agent     gemini-3.5-flash-lite        3      4,217      2,722  $ 0.0081    $ 0.0308
+rebooking_planner    gemini-3.5-flash             5     38,531     16,988  $ 0.2107    $ 0.2107
+policy_check         plain code, no AI            0          0          0  $ 0.0000    $ 0.0000
+rebooking_executor   gemini-3.5-flash-lite        3      8,038      2,240  $ 0.0080    $ 0.0322
+<span class="dim">-----------------------------------------------------------------------------------------------</span>
+<span class="hi">Total                                                                      $ 0.2268    $ 0.2737</span>
+
+<span class="dim">'All strong' = the same tokens if every agent used gemini-3.5-flash.
+Prices: USD per 1M tokens, checked 2026-11-28 (from secondary sources; confirm on the official page). Approximate.</span></div>
   </div>
   <details class="fix"><summary>If it fails</summary><div class="body">
-    <p><b>No traces after 3 minutes:</b> Make sure you restarted with <code>./run-agents.sh --trace</code>, and that the project picker at the top of Cloud Trace shows your workshop project.</p>
+    <p><b>The Traces view is empty:</b> Reload the Web Preview tab, pick your session from the <b>Sessions</b> list, then switch to <b>Traces</b> again.</p>
     <p><b>The cost report is empty:</b> It reads the newest saved chat session. Check that you sent the prompt after restarting with <code>--trace</code>, then rerun the report.</p>
   </div></details>
   <div class="note"><b>Nothing to catch up here.</b> This step adds no new code. If you fell behind, run step 4's catch-up command, then the two commands in action 1.</div>

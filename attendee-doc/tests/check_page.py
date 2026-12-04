@@ -145,7 +145,8 @@ def main():
     check("prefers-reduced-motion" in html, "no reduced-motion handling")
     for name in SPEC_NAMES:
         check(name in html, f"spec name '{name}' not on page")
-    check("PLACEHOLDER" in html, "placeholders must be visibly marked")
+    check("PLACEHOLDER" not in html, "every placeholder has been filled in")
+    check("switch Events to Traces" in c.sections.get("trace", ""), "step 5 reads the trace in adk web")
 
     if failures:
         print(f"FAIL ({len(failures)}):")

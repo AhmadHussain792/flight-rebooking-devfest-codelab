@@ -525,13 +525,14 @@ const VIZ = {
   },
 
   cost(el) {
-    // Example figures only. tools/cost_report.py uses the official price table filled in at build time.
+    // From a rehearsal run's tools/cost_report.py (step 5). 'AI instead of code' was never run:
+    // it is estimated at the Executor's all-strong cost, since both read the whole plan.
     const ROWS = {
-      right: [['Disruption Agent', 'small', 0.0007], ['Planner', 'strong', 0.0138], ['Policy Check', 'plain code', 0], ['Executor', 'small', 0.0014]],
-      big: [['Disruption Agent', 'strong', 0.0031], ['Planner', 'strong', 0.0138], ['Policy Check', 'AI instead of code', 0.0049], ['Executor', 'strong', 0.0072]],
+      right: [['Disruption Agent', 'small', 0.0081], ['Planner', 'strong', 0.2107], ['Policy Check', 'plain code', 0], ['Executor', 'small', 0.0080]],
+      big: [['Disruption Agent', 'strong', 0.0308], ['Planner', 'strong', 0.2107], ['Policy Check', 'AI instead of code (estimate)', 0.0322], ['Executor', 'strong', 0.0322]],
     };
     const COLORS = ['#4285F4', '#EA4335', '#9aa0a6', '#34A853'];
-    const MAX = 0.0138;
+    const MAX = 0.2107;
     const rowsBox = $('.cost-rows', el), total = $('.cost-total', el), detail = $('.detail', el), btns = $$('[data-mode]', el);
     const fills = ROWS.right.map(([name], i) => {
       const lab = document.createElement('div'); lab.innerHTML = `<b>${name}</b><br><small style="color:var(--muted)"></small>`;
@@ -549,10 +550,10 @@ const VIZ = {
         fills[i].v.textContent = c ? '$' + c.toFixed(4) : '$0';
       });
       const per = (n) => '$' + (n * 1000).toFixed(0);
-      total.innerHTML = `<span>Per run: <b>$${sum.toFixed(4)}</b> <span class="ex-tag">Example</span></span><span>For 1,000 storms: <b>${per(sum)}</b></span>`;
+      total.innerHTML = `<span>Per run: <b>$${sum.toFixed(4)}</b> <span class="ex-tag">Rehearsal run</span></span><span>For 1,000 storms: <b>${per(sum)}</b></span>`;
       detail.innerHTML = mode === 'right'
         ? '<p><b>Right-sized:</b> The hard job (Planner) gets the strong model, the simple jobs get small ones, and the rules run in plain code for free. The Planner is most of the bill, and that\'s where the thinking happens.</p>'
-        : '<p><b>Strong model everywhere:</b> The same answer costs about twice as much, and the rule check becomes slower and can now make mistakes. A bigger model doesn\'t help with simple jobs.</p>';
+        : '<p><b>Strong model everywhere:</b> The same answer costs about a third more, and the rule check becomes slower and can now make mistakes. A bigger model doesn\'t help with simple jobs.</p>';
     }
     btns.forEach((b) => b.addEventListener('click', () => { setPressed(btns, b); render(b.dataset.mode); }));
     render('right');

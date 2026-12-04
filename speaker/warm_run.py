@@ -30,7 +30,7 @@ async def main(prompt: str) -> int:
     runner = Runner(app_name="airline_team", node=airline_team(), session_service=svc)
     session = await svc.create_session(app_name="airline_team", user_id="speaker")
     message = types.Content(role="user", parts=[types.Part(text=prompt)])
-    for round_no in range(10):
+    for round_no in range(150):  # the Executor asks for one approval at a time, so one round per booking
         asks = []
         async for ev in runner.run_async(user_id="speaker", session_id=session.id, new_message=message):
             for part in (ev.content.parts if ev.content else []) or []:

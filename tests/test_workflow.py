@@ -107,14 +107,22 @@ def confirmations(events):
     return [fc for ev in events for fc in ev.get_function_calls() if fc.name == "adk_request_confirmation"]
 
 
+def answer(fc, ok):
+    return types.Part(function_response=types.FunctionResponse(
+        id=fc.id, name="adk_request_confirmation", response={"confirmed": ok}))
+
+
 def requests_in_db():
     with db.connect() as c:
         return [tuple(r) for r in c.execute("SELECT booking_ref, new_flight, status FROM rebooking_requests ORDER BY 1")]
 
 
 DISRUPTION_STEPS = [("call", [("get_disrupted_flights", {"after_time": "19:00"})]), ("text", "LR318: BK1043-BK1060")]
+# The model asks for both bookings at once; the Executor keeps only the first call each time,
+# so the second one comes on the next model call (one approval card at a time in adk web).
 EXEC_STEPS = [("call", [("rebook_passenger", {"booking_ref": "BK1044", "new_flight": "LR320", "reason": "Gold member"}),
                         ("rebook_passenger", {"booking_ref": "BK1047", "new_flight": "LR320", "reason": "Gold member"})]),
+              ("call", [("rebook_passenger", {"booking_ref": "BK1047", "new_flight": "LR320", "reason": "Gold member"})]),
               ("text", "Filed 2 requests.")]
 
 
@@ -139,13 +147,12 @@ async def test_step4_executor_waits_for_a_person(server, monkeypatch):
     wf, small, strong = team_with(monkeypatch, "checkpoints/step4/agents/executor.py", DISRUPTION_STEPS + EXEC_STEPS,
                                   [("plan", partial_plan_ok(TPE_PLAN))])
     runner, sid = await start(wf)
-    events = await run(runner, sid, "Signal 8 is up. Handle flight LR318 only.")
-    asks = confirmations(events)
-    assert len(asks) == 2 and requests_in_db() == []          # paused: nothing written yet
-    answers = [types.Part(function_response=types.FunctionResponse(
-        id=fc.id, name="adk_request_confirmation", response={"confirmed": ok}))
-        for fc, ok in zip(asks, (True, False))]                  # approve one, reject one
-    events = await run(runner, sid, parts=answers)
+    asks = confirmations(await run(runner, sid, "Signal 8 is up. Handle flight LR318 only."))
+    assert [a.args["originalFunctionCall"]["args"]["booking_ref"] for a in asks] == ["BK1044"]  # one card
+    assert requests_in_db() == []                               # paused: nothing written yet
+    asks = confirmations(await run(runner, sid, parts=[answer(asks[0], True)]))       # approve -> next card
+    assert [a.args["originalFunctionCall"]["args"]["booking_ref"] for a in asks] == ["BK1047"]
+    await run(runner, sid, parts=[answer(asks[0], False)])                          # reject
     assert requests_in_db() == [("BK1044", "LR320", "PENDING_APPROVAL")]
 
 
@@ -193,8 +200,7 @@ async def test_approving_some_cards_runs_those_calls(server, monkeypatch):
                                   [("plan", partial_plan_ok(TPE_PLAN))])
     runner, sid = await start(wf)
     asks = confirmations(await run(runner, sid, "Signal 8 is up. Handle flight LR318 only."))
-    assert len(asks) == 2
-    answer = [types.Part(function_response=types.FunctionResponse(
-        id=asks[0].id, name="adk_request_confirmation", response={"confirmed": True}))]
-    await run(runner, sid, parts=answer)
+    assert len(asks) == 1
+    next_asks = confirmations(await run(runner, sid, parts=[answer(asks[0], True)]))
+    assert len(next_asks) == 1                                  # the next card is waiting; leave it
     assert requests_in_db() == [("BK1044", "LR320", "PENDING_APPROVAL")]

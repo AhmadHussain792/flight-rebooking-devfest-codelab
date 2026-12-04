@@ -68,6 +68,9 @@ Three `agy` prompts total (free tier is rate-limited).
 - Antigravity is switched on in Hong Kong for attendees. Primary sign-in is Google OAuth; the fallback is
   "Use a Google Cloud project" (bills the attendee's credits). Leave `agy` with `/exit`.
 - Everything stays in Cloud Shell.
+- Step 5 reads the trace in adk web (Events -> Traces). Cloud Trace gets one sentence, no step or link.
+- The Executor asks for one approval at a time (`one_call_at_a_time` keeps the first tool call per model reply):
+  adk web hides the other cards once one is answered, until the session is reloaded.
 
 ## Left to the builder
 Exact wording, visual details, placeholder outputs, file/function names consistent with the build spec.
