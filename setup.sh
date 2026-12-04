@@ -3,23 +3,55 @@
 source "$(dirname "$0")/scripts/lib.sh"
 failed=0
 
-step "1/5  Google Cloud project"
-PROJECT="${GOOGLE_CLOUD_PROJECT:-$(gcloud config get-value project 2>/dev/null)}"
-if [ -z "$PROJECT" ] || [ "$PROJECT" = "(unset)" ]; then
-  bad "No project selected."
-  info "Run: gcloud config set project YOUR_PROJECT_ID   (then ./setup.sh again)"
-  exit 1
+step "1/5  Google Cloud project and billing"
+info "If Cloud Shell asks you to authorize gcloud, click Authorize."
+# gcloud config is what step 0 sets and what check.sh compares against; the env var is a fallback.
+PROJECT="$(gcloud config get-value project 2>/dev/null)"
+[ "$PROJECT" = "(unset)" ] && PROJECT=""
+PROJECT="${PROJECT:-$GOOGLE_CLOUD_PROJECT}"
+mapfile -t MY_PROJECTS < <(timeout 20 gcloud projects list --format='value(projectId)' 2>/dev/null)
+if [ -z "$PROJECT" ] && [ "${#MY_PROJECTS[@]}" = 1 ]; then
+  PROJECT="${MY_PROJECTS[0]}"
+  info "No project was selected; using your only project, $PROJECT."
+fi
+show_projects() {
+  if [ "${#MY_PROJECTS[@]}" = 0 ]; then
+    info "You have no projects yet. Make one (step 0 on the attendee page): https://console.cloud.google.com/projectcreate"
+  else
+    info "Your project IDs:"; printf '     %s\n' "${MY_PROJECTS[@]}"
+  fi
+  info "Then run: gcloud config set project YOUR_PROJECT_ID   (and ./setup.sh again)"
+}
+if [ -z "$PROJECT" ]; then
+  bad "No project selected."; show_projects; exit 1
+fi
+if ! timeout 20 gcloud projects describe "$PROJECT" --format='value(projectId)' >/dev/null 2>&1; then
+  bad "Can't open project '$PROJECT'. Use the project ID (not its name), with the account that created it."
+  show_projects; exit 1
 fi
 gcloud config set project "$PROJECT" >/dev/null 2>&1
 ok "Project: $PROJECT"
+billing="$(timeout 15 gcloud billing projects describe "$PROJECT" --format='value(billingEnabled)' 2>/dev/null)"
+case "$billing" in
+  True) ok "Billing is on" ;;
+  False)
+    bad "Billing is not linked to $PROJECT."
+    info "Link your event credits: https://console.cloud.google.com/billing/linkedaccount?project=$PROJECT"
+    info "(Link a billing account -> pick the trial billing account -> Set account), then run ./setup.sh again."
+    failed=1 ;;
+  *) info "(Could not read billing; carrying on.)" ;;
+esac
 
 step "2/5  Turning on Agent Platform, Cloud Trace, Logging and Telemetry (about a minute the first time)"
-if gcloud services enable aiplatform.googleapis.com cloudtrace.googleapis.com logging.googleapis.com \
+if [ "$billing" = False ]; then
+  bad "Skipped: Google Cloud needs billing before it can turn these on."
+elif gcloud services enable aiplatform.googleapis.com cloudtrace.googleapis.com logging.googleapis.com \
      telemetry.googleapis.com --project "$PROJECT" >/tmp/lra-apis.log 2>&1; then
   ok "APIs are on"
 else
   bad "Could not turn on the APIs."; info "$(tail -2 /tmp/lra-apis.log)"
-  info "Most often: billing is not linked yet. Claim your event credits, link them to $PROJECT, then run ./setup.sh again."
+  info "Most often: billing is not linked yet: https://console.cloud.google.com/billing/linkedaccount?project=$PROJECT"
+  info "Link your event credits there, then run ./setup.sh again."
   failed=1
 fi
 

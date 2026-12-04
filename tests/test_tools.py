@@ -1,6 +1,5 @@
 """The helper tools behind the shell scripts."""
 import asyncio
-import json
 
 import pytest
 from google.adk.events import Event
@@ -8,7 +7,6 @@ from google.adk.sessions.sqlite_session_service import SqliteSessionService
 from google.genai import types
 
 import tools.cost_report as cost_report
-from tools.connect_antigravity import connect
 
 
 async def saved_run(path):
@@ -43,16 +41,6 @@ def test_cost_report_without_sessions(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr("sys.argv", ["cost_report.py"])
     assert cost_report.main() == 1
     assert "No saved chats yet" in capsys.readouterr().out
-
-
-def test_connect_antigravity_keeps_other_servers_and_backs_up(tmp_path):
-    cfg = tmp_path / "mcp_config.json"
-    cfg.write_text(json.dumps({"mcpServers": {"bigquery": {"serverUrl": "https://bigquery.googleapis.com/mcp"}}}))
-    backup = connect(cfg, "http://localhost:8080/mcp")
-    data = json.loads(cfg.read_text())
-    assert set(data["mcpServers"]) == {"bigquery", "lions-rock-airways"}
-    assert json.loads(backup.read_text())["mcpServers"].keys() == {"bigquery"}
-    assert connect(tmp_path / "new" / "mcp_config.json") is None
 
 
 def test_speaker_assets():

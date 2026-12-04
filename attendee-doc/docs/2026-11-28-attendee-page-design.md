@@ -30,7 +30,7 @@ ends with "do not change other files". Every `agy` step has a skip path:
 ## Steps (~30 min)
 | # | Step | Min | Writes code? | Visual |
 |---|---|---|---|---|
-| 0 | Before you start | 1 | – | tickable checklist |
+| 0 | Get Google Cloud ready (before the session): console terms, claim credits, create project, link billing, Cloud Shell + `gcloud config set project` | 10, at home | – | tickable checklist |
 | 1 | Setup: clone, setup.sh, install + sign in agy, two tabs | 5 | – | where things run / who pays (click) |
 | 2 | Start the airline MCP server | 4 | – | server explorer: tables, 4 tools (read/write), policy resource |
 | 3 | First agent: Disruption | 4 | agy: give it only its two read tools (`tool_filter`) | pick an agent → only its tools light up |
@@ -38,7 +38,6 @@ ends with "do not change other files". Every `agy` step has a skip path:
 | 5 | Trace + cost | 5 | – | clickable trace waterfall; cost per agent, right-sized vs all-strong toggle |
 | 6 | New tool, no agent change | 3 | agy: write `issue_hotel_voucher` in the server | tools/list before vs after |
 | 7 | Clean up | 1 | – | – |
-| ★ | Bonus: ask agy about the data via MCP | – | – | two clients, one server |
 
 Three `agy` prompts total (free tier is rate-limited).
 
@@ -58,8 +57,17 @@ Three `agy` prompts total (free tier is rate-limited).
 - Step 4 shows one card per proposed rebooking (45): approve 3, reject 1. Steps 5-6 scope to LR318.
   Step 6 reruns LR318: the Planner skips bookings that already have a request; the Executor gives the
   rest a voucher.
-- Bonus delay question goes to the `disruption` agent (a question, not a job for the whole team).
 - `cleanup.sh` stops ports 8080 and 8000 and prints how to delete the project.
+
+## Changes 2026-12-04
+- Removed the bonus ("one server, two apps"): `connect-antigravity.sh`, `tools/connect_antigravity.py`, the
+  `clients` visual, and the delay follow-up (`delay-flight.sh`, `tools/delay_flight.py`). The server still
+  reports `DELAYED` flights. The time goes back to steps 3-6.
+- No project is handed out: step 0 now walks attendees through claiming the credits, creating their own project,
+  linking billing and pointing Cloud Shell at it. `setup.sh` checks billing first and prints the link to fix it.
+- Antigravity is switched on in Hong Kong for attendees. Primary sign-in is Google OAuth; the fallback is
+  "Use a Google Cloud project" (bills the attendee's credits). Leave `agy` with `/exit`.
+- Everything stays in Cloud Shell.
 
 ## Left to the builder
 Exact wording, visual details, placeholder outputs, file/function names consistent with the build spec.

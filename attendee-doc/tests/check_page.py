@@ -9,13 +9,13 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 PAGE = Path(__file__).resolve().parent.parent / "index.html"
-STEPS = ["before", "setup", "server", "agent", "team", "trace", "newtool", "cleanup", "bonus"]
+STEPS = ["before", "setup", "server", "agent", "team", "trace", "newtool", "cleanup"]
 CATCHUP = {"agent": "step3", "team": "step4", "newtool": "step6"}
 VIZ_NEEDED = ["checklist", "where", "server", "privilege", "workflow", "passengers",
-              "approval", "trace", "cost", "tools", "clients"]
+              "approval", "trace", "cost", "tools"]
 SPEC_NAMES = ["get_disrupted_flights", "get_affected_passengers", "find_available_seats",
               "rebook_passenger", "issue_hotel_voucher", "setup.sh", "check.sh", "run-server.sh",
-              "enable-vouchers.sh", "delay-flight.sh", "connect-antigravity.sh", "adk web",
+              "enable-vouchers.sh", "adk web",
               "--otel_to_cloud", "tools/cost_report.py", "LR101", "LR205", "LR318"]
 
 
@@ -92,7 +92,7 @@ def main():
 
     # agy prompts: name a file, end with the guard sentence
     prompts = [p for p in copies if "prompt" in p[0].split()]
-    check(len(prompts) >= 4, f"expected >= 4 agy prompts, found {len(prompts)}")
+    check(len(prompts) == 3, f"expected exactly 3 agy prompts, found {len(prompts)}")
     for cls, text, sid in prompts:
         t = " ".join(text.split())
         check(t.endswith("Do not change other files.") or t.endswith("Do not change any files."),
@@ -108,14 +108,23 @@ def main():
               f"#{sid} lacks catch-up 'cp -r checkpoints/{step}/* .'")
 
     # Flow fixes from review (regressions)
-    check(html.index('id="bonus"') < html.index('id="cleanup"'), "Bonus must come before Clean up (cleanup stops the server)")
     check("Handle flight LR318 only" in c.sections.get("trace", ""), "step 5 must scope the run to one flight (fewer approval cards)")
     check("approve 3" in c.sections.get("team", ""), "step 4 must say attendees needn't answer every card")
     check("approval" in c.sections.get("newtool", "") and "Handle flight LR318 again" in c.sections.get("newtool", ""),
           "step 6 must warn vouchers need approval and rerun the team on LR318 only")
     check("PENDING_APPROVAL or APPROVED" in c.sections.get("newtool", ""),
           "step 6 prompt must match the server: no voucher while a rebooking request is pending or approved")
-    check("pick <b>disruption</b>" in html, "bonus question goes to the disruption agent, not the whole team")
+    for gone in ('id="bonus"', "connect-antigravity", "delay-flight", "data-viz=\"clients\"", "Skip to ★", "/quit"):
+        check(gone not in html, f"removed bonus / old text still on the page: {gone}")
+
+    # Step 0: attendees make their own project and link the event credits (no project is handed out)
+    step0 = html[html.index('id="before"'):html.index('id="setup"')]
+    for must in ("projectcreate", "billing/linkedaccount", "Project ID", "gcloud config set project",
+                 "billingEnabled", "Authorize", "Terms of Service"):
+        check(must in step0, f"step 0 must cover '{must}'")
+    check("provided for" not in html, "no project is provided for this session; attendees create their own")
+    check("Use a Google Cloud project" in c.sections.get("setup", ""), "step 1 must give the agy project sign-in fallback")
+    check("/exit" in html, "agy is left with /exit")
     check("PLACEHOLDER" not in c.sections.get("cleanup", ""), "cleanup.sh exists now; no placeholder")
     for sid in ("agent", "team", "trace", "newtool"):
         check("./run-agents.sh" in c.sections.get(sid, ""), f"#{sid} should start the chat with ./run-agents.sh")

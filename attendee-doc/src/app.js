@@ -192,7 +192,7 @@ const VIZ = {
       laptop: ['Your laptop', 'Runs only Chrome. Nothing gets installed. If your laptop dies, open Cloud Shell on another computer and carry on.'],
       shell: ['Cloud Shell', 'A small Linux computer Google gives you in the browser. The MCP server (port 8080), the agents\' web chat (port 8000), the airline database and the <code>agy</code> CLI all run here.'],
       project: ['Your Google Cloud project', 'Your agents send their thinking to Gemini models here, and the traces you open in step 5 are saved here.'],
-      account: ['Your Google account', 'Antigravity, the AI that writes code when you paste a prompt, runs on your personal Google account.'],
+      account: ['Your Google account', 'Antigravity, the AI that writes code when you paste a prompt, runs on your personal Google account. If you signed in with <b>Use a Google Cloud project</b> instead, it runs on your project and spends your credits.'],
     };
     const places = $$('.place', el); const detail = $('.detail', el);
     places.forEach((p) => p.addEventListener('click', () => {
@@ -572,44 +572,6 @@ const VIZ = {
     }
     btns.forEach((b) => b.addEventListener('click', () => { setPressed(btns, b); render(b.dataset.mode); }));
     render('before');
-  },
-
-  clients(el) {
-    const s = $('svg', el), detail = $('.detail', el), T = timers();
-    const C = {
-      adk: [30, 30, 'adk web', 'your agent team', 'Your <b>agents</b> are one MCP client. They ask the server for its tools, and each agent keeps only the ones its filter allows.'],
-      agy: [30, 140, 'Antigravity CLI', 'a second app', '<b>Antigravity</b> is a completely different app, but it speaks the same protocol. <code>connect-antigravity.sh</code> writes one entry into its settings, and the server code doesn\'t change.'],
-    };
-    const SX = 470, SY = 75, SW = 260, SH = 80;
-    const srv = svg('g', { class: 'box' }, s);
-    svg('rect', { x: SX, y: SY, width: SW, height: SH, rx: 14, style: 'stroke:#188038;stroke-width:2' }, srv);
-    svg('text', { x: SX + SW / 2, y: SY + 34, 'text-anchor': 'middle', 'font-weight': 700 }, srv).textContent = "Lion's Rock MCP server";
-    svg('text', { x: SX + SW / 2, y: SY + 56, 'text-anchor': 'middle', class: 'sub' }, srv).textContent = 'localhost:8080 · same code for both';
-    const wires = {}, boxes = {}, msgs = {};
-    for (const [k, [x, y, t, sub, info]] of Object.entries(C)) {
-      const W = 190, H = 60, x1 = x + W, y1 = y + H / 2, x2 = SX, y2 = SY + SH / 2;
-      wires[k] = svg('path', { class: 'wire', d: `M${x1},${y1} C${(x1 + x2) / 2},${y1} ${(x1 + x2) / 2},${y2} ${x2},${y2}` }, s);
-      msgs[k] = svg('text', { class: 'msg', x: (x1 + x2) / 2, y: (y1 + y2) / 2 + (k === 'adk' ? -16 : 24), 'text-anchor': 'middle' }, s);
-      const g = svg('g', { class: 'box', tabindex: 0, role: 'button', 'aria-label': t }, s);
-      svg('rect', { x, y, width: W, height: H, rx: 12 }, g);
-      svg('text', { x: x + W / 2, y: y + 26, 'text-anchor': 'middle', 'font-weight': 700 }, g).textContent = t;
-      svg('text', { x: x + W / 2, y: y + 45, 'text-anchor': 'middle', class: 'sub' }, g).textContent = sub;
-      const go = () => {
-        T.clear();
-        Object.values(boxes).forEach((b) => b.classList.remove('active'));
-        Object.values(wires).forEach((w) => w.classList.remove('active'));
-        Object.values(msgs).forEach((m) => { m.textContent = ''; });
-        g.classList.add('active'); wires[k].classList.add('active');
-        const seq = k === 'adk'
-          ? [['tools/list →', '#1a73e8'], ['← 4 tools', '#188038'], ['tools/call find_available_seats →', '#1a73e8'], ['← 3 flights with seats', '#188038']]
-          : [['tools/list →', '#1a73e8'], ['← 4 tools', '#188038'], ['tools/call get_affected_passengers →', '#1a73e8'], ['← Gold members: 7', '#188038']];
-        seq.forEach(([txt, col], i) => T.at(i * 700, () => { msgs[k].textContent = txt; msgs[k].setAttribute('fill', col); }));
-        detail.innerHTML = `<h4>${t}</h4><p>${info}</p>`;
-      };
-      g.addEventListener('click', go);
-      g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
-      boxes[k] = g;
-    }
   },
 };
 

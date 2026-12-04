@@ -8,14 +8,15 @@ Hands-on code for **Building Agentic AI Systems with Google Cloud MCP and Vertex
 > small team of AI agents that sorts it out, with you approving every change.
 
 Follow the attendee page step by step: **https://ahmadhussain792.github.io/flight-rebooking-devfest-codelab/**
-(source: `attendee-doc/index.html`). Everything runs in your own Cloud Shell.
+(source: `attendee-doc/index.html`). Everything runs in your own Cloud Shell, in a Google Cloud project you create
+yourself and pay for with the event credits: step 0 on the page walks through it (project, billing, Cloud Shell).
 
 ## Quick start (Cloud Shell)
 
 ```bash
 git clone https://github.com/AhmadHussain792/flight-rebooking-devfest-codelab.git
 cd flight-rebooking-devfest-codelab
-./setup.sh            # project, APIs, packages, database, .env (about 2 minutes)
+./setup.sh            # project + billing check, APIs, packages, database, .env (about 2 minutes)
 ./run-server.sh       # Tab 1: the airline MCP server on localhost:8080
 ./check.sh            # Tab 2: everything green?
 ./run-agents.sh       # Tab 2: the agents' web chat on port 8000 (Web Preview)
@@ -52,14 +53,12 @@ request -> Disruption Agent -> Rebooking Planner -> Policy Check --pass--> Execu
 
 | Script | Does |
 |---|---|
-| `setup.sh` | Sets the project, turns on the APIs, installs packages, seeds the database, picks working models, writes `.env`. Safe to re-run. |
+| `setup.sh` | Checks the project and its billing, turns on the APIs, installs packages, seeds the database, picks working models, writes `.env`. Safe to re-run. |
 | `check.sh` | About 10 seconds: project, billing, APIs, a Gemini test call, server with the right number of tools, database. |
 | `run-server.sh` | Starts the MCP server and prints every call as it arrives. |
 | `run-agents.sh [--trace]` | Starts `adk web` on port 8000; `--trace` sends traces to Cloud Trace. |
 | `reset.sh` | Puts the airline data back to Friday 17:40. Never touches `.env`. |
-| `delay-flight.sh LR103 3h` | Delays a flight, for the follow-up question. |
 | `enable-vouchers.sh` | Restarts the server with the voucher tool on (`--off` to undo). |
-| `connect-antigravity.sh` | Adds the server to the Antigravity CLI settings, backing up the old file. |
 | `cleanup.sh` | Stops everything and shows how to delete the project. |
 
 Terminal fallback if Web Preview misbehaves: `uv run adk run apps/disruption`.

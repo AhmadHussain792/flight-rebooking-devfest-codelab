@@ -13,7 +13,7 @@ if [ -n "$PROJECT" ]; then
   billing="$(timeout 8 gcloud billing projects describe "$PROJECT" --format='value(billingEnabled)' 2>/dev/null)"
   case "$billing" in
     True) ok "Billing is on" ;;
-    False) fail "Billing is off for $PROJECT" "claim the event credits and link them to this project" ;;
+    False) fail "Billing is off for $PROJECT" "link your event credits: https://console.cloud.google.com/billing/linkedaccount?project=$PROJECT" ;;
     *) info "(could not read billing; skipped)" ;;
   esac
   enabled="$(timeout 10 gcloud services list --enabled --project "$PROJECT" --format='value(config.name)' 2>/dev/null)"

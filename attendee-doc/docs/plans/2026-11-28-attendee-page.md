@@ -1,5 +1,7 @@
 # Part 2 Attendee Page Implementation Plan
 
+> **Update 2026-12-04:** the bonus section, its `clients` visual and `connect-antigravity.sh` were removed, and step 0 became the Google Cloud setup. See the design doc's "Changes 2026-12-04". The tasks below are kept as the original plan.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** A single offline HTML page that walks attendees through the 30-min airline hands-on: explanation → interactive visual → copy block, per step.
