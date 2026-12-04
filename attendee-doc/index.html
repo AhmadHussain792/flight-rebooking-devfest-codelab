@@ -650,7 +650,7 @@ Resource: policy://rebooking
   <details class="fix"><summary>If it fails</summary><div class="body">
     <p><b>"Address already in use":</b> An old server is still running. Stop it, then start again:</p>
     <div class="code"><pre class="copy">fuser -k 8080/tcp; ./run-server.sh</pre></div>
-    <p><b><code>check.sh</code> says it found 0 tools:</b> The server isn't running. Look at Tab 1.</p>
+    <p><b><code>check.sh</code> says the MCP server is not running:</b> Look at Tab 1. Start it there with <code>./run-server.sh</code>.</p>
   </div></details>
 </section>
 
@@ -691,7 +691,7 @@ Resource: policy://rebooking
 3. <span class="hi">LR318</span> to TPE (Departure: 21:00) — 17 passengers</div>
     <p class="cap">And in Tab 1, the MCP server logs the call:</p>
 <div class="term"><span class="dim">[17:41:01]</span> <span class="hi">tools/list</span> get_disrupted_flights, get_affected_passengers, find_available_seats, rebook_passenger
-<span class="dim">[17:41:02]</span> <span class="hi">tools/call</span> get_disrupted_flights    after_time=19:00  <span class="ok">ok</span> <span class="dim">593 chars (4 ms)</span></div>
+<span class="dim">[17:41:02]</span> <span class="hi">tools/call</span> <span class="cy">get_disrupted_flights   </span> after_time=19:00  <span class="ok">ok</span> 457 chars (4 ms)</div>
   </div>
   <details class="fix"><summary>If it fails</summary><div class="body">
     <p><b>The agent says it can't find any tools:</b> The filter may have a typo. Use the catch-up command below to get the finished file.</p>
@@ -850,7 +850,7 @@ Prices: USD per 1M tokens, checked 2026-11-28 (from secondary sources; confirm o
 <!-- ================= STEP 6 ================= -->
 <section class="step" id="newtool" data-color="green">
   <div class="step-head"><div class="badge">6</div><h2>Add a tool without touching the agents</h2><div class="chips"><span class="chip">3 min</span><span class="chip agy">You write code with agy</span><span class="chip">Running late? Skip to step 7</span></div></div>
-  <p class="why">Fourteen passengers didn't get a seat. They need a hotel for the night. You'll add a new tool, <code>issue_hotel_voucher</code>, to the <strong>server</strong>, not to the agents.</p>
+  <p class="why">Fourteen passengers across the three flights didn't get a seat, four of them on LR318. They need a hotel for the night. You'll add a new tool, <code>issue_hotel_voucher</code>, to the <strong>server</strong>, not to the agents.</p>
   <p class="why">Agents ask the server <em>"what can you do?"</em> every time they start. So the new tool shows up by itself. The Executor's allow-list already names it, and until now the server simply didn't offer it. <strong>The agent code doesn't change at all.</strong></p>
 
   <div class="viz" data-viz="tools">
@@ -883,7 +883,7 @@ Prices: USD per 1M tokens, checked 2026-11-28 (from secondary sources; confirm o
     <p class="cap">You should see this in Tab 1</p>
 <div class="term"><span class="ok">Server ready</span> on <span class="hi">http://127.0.0.1:8080/mcp</span>
 Tools (5): get_disrupted_flights, get_affected_passengers, find_available_seats, rebook_passenger, <span class="ok">issue_hotel_voucher</span>
-<span class="dim">[17:52:40]</span> <span class="hi">tools/call</span> issue_hotel_voucher      booking_ref=BK1060 nights=1  <span class="ok">ok</span></div>
+<span class="dim">[17:52:40]</span> <span class="hi">tools/call</span> <span class="warn">issue_hotel_voucher     </span> booking_ref=BK1053 nights=1  <span class="ok">ok</span> 75 chars (5 ms)</div>
   </div>
   <details class="fix"><summary>If it fails</summary><div class="body">
     <p><b>The server won't start after the edit:</b> Antigravity's code has an error. Use the catch-up command, then run <code>./enable-vouchers.sh</code> again.</p>
@@ -1108,7 +1108,7 @@ const VIZ = {
     const INFO = {
       laptop: ['Your laptop', 'Runs only Chrome. Nothing gets installed. If your laptop dies, open Cloud Shell on another computer and carry on.'],
       shell: ['Cloud Shell', 'A small Linux computer Google gives you in the browser. The MCP server (port 8080), the agents\' web chat (port 8000), the airline database and the <code>agy</code> CLI all run here.'],
-      project: ['Your Google Cloud project', 'Your agents send their thinking to Gemini models here, and the traces you open in step 5 are saved here.'],
+      project: ['Your Google Cloud project', 'Your agents send their thinking to Gemini models here. With <code>--trace</code>, their traces are saved here too.'],
       account: ['Your Google account', 'Antigravity, the AI that writes code when you paste a prompt, runs on your personal Google account. If you signed in with <b>Use a Google Cloud project</b> instead, it runs on your project and spends your credits.'],
     };
     const places = $$('.place', el); const detail = $('.detail', el);
@@ -1179,7 +1179,7 @@ const VIZ = {
       { id: 'planner', name: 'Planner', model: 'strong', allow: ['get_affected_passengers', 'find_available_seats', 'policy (rulebook)'],
         say: '<b>Job:</b> Decide who goes on which flight. It reads the rulebook and looks for seats. It can plan, but it can\'t change anything.' },
       { id: 'policy', name: 'Policy Check', model: 'no AI', allow: [],
-        say: '<b>Job:</b> Check the plan against hard rules. It\'s plain Python, so it needs no tools and costs nothing to run.' },
+        say: '<b>Job:</b> Check the plan against hard rules. It\'s plain Python, not an agent: it reads the facts from the server in ordinary code, so it gets no tools to filter and costs nothing to run.' },
       { id: 'executor', name: 'Executor', model: 'small', allow: ['rebook_passenger', 'issue_hotel_voucher'],
         say: '<b>Job:</b> Turn the approved plan into rebooking requests. It\'s the only agent that can write. It gets <em>only</em> the write tools: <code>rebook_passenger</code> now, and the voucher tool once the server offers it in step 6. In step 4 you make every one of its calls wait for your approval.' },
     ];
@@ -1230,7 +1230,7 @@ const VIZ = {
       exe: [638, 80, 104, 'Executor', 'Small model'],
       you: [762, 80, 88, 'You', 'Approve'],
     };
-    const TOOLS = { dis: '2 read tools', pla: 'Read tool + rulebook', pol: 'No tools', exe: 'Write tools only' };
+    const TOOLS = { dis: '2 read tools', pla: 'Read tool + rulebook', pol: 'Reads facts in code', exe: 'Write tools only' };
     const COL = { req: '#5f6b7a', dis: '#4285F4', pla: '#4285F4', pol: '#5f6b7a', exe: '#4285F4', you: '#FBBC04' };
     const H = 62, nodes = {}, edges = {};
     svg('defs', {}, s).innerHTML = '<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8893a2"/></marker>';
@@ -1264,7 +1264,7 @@ const VIZ = {
     ];
     const PASS = { n: 'pol', e: ['e3'], t: 'Check the rules (pass)', b: '<b>Policy Check</b> is plain Python, not AI. It checks four rules: no flight over capacity, no cabin upgrades, groups never split, and connections placed first. Rules that must always hold belong in code, because code is free, instant and never changes its mind.' };
     const FAILS = [
-      { n: 'pol', e: ['e3'], t: 'Check the rules (fail)', b: '<b>Policy Check fails:</b> The plan puts 13 people on LR103, which has only 12 free seats. Code catches this every time, with no AI needed.' },
+      { n: 'pol', e: ['e3'], t: 'Check the rules (fail)', b: '<b>Policy Check fails:</b> The plan puts 4 people on LR103, which has only 3 free seats. Code catches this every time, with no AI needed.' },
       { n: 'pla', e: ['loop'], t: 'Back to the Planner (try 1 of 2)', b: 'The plan goes back to the Planner <b>with the reason</b>. If it fails twice more, the team stops and asks a person, rather than looping forever.' },
       { n: 'pol', e: ['e3'], t: 'Check the rules (pass)', b: 'The fixed plan passes. Only now can anything move towards a write.' },
     ];
@@ -1369,7 +1369,7 @@ const VIZ = {
           ? `<h4>Booking changed and SMS sent</h4><p>${c.good} But nobody checked. You were lucky this time.</p>`
           : `<h4>The mistake reached a real passenger</h4><p>${c.good} Without an approval step, the booking was changed and the SMS sent before anyone looked.</p>`;
         else detail.innerHTML = c.ok
-          ? `<h4>Approved, so it's written</h4><p>${c.good} The request is now <b>APPROVED</b>.</p>`
+          ? `<h4>Approved, so it's written</h4><p>${c.good} The call goes through and files a request marked <b>PENDING_APPROVAL</b> for the airline's officer.</p>`
           : `<h4>You approved a bad change</h4><p>${c.good} Try <b>Reject</b> instead. Press <b>Run this proposal</b> again.</p>`;
         state = 'done'; $('[data-act="run"]', el).disabled = false;
       });
@@ -1391,8 +1391,8 @@ const VIZ = {
       $('[data-act="run"]', el).disabled = false;
       const c = PROPOSALS[p];
       detail.innerHTML = c.ok
-        ? '<h4>Rejected, so nothing changed</h4><p>That one was actually fine, but no harm done. The request is saved as <b>REJECTED</b> and the team can propose it again.</p>'
-        : `<h4>Good catch</h4><p>Nothing changed and no SMS went out. The request is saved as <b>REJECTED</b> with your reason, and the passenger can be offered the 10:30 instead.</p>`;
+        ? '<h4>Rejected, so nothing changed</h4><p>That one was actually fine, but no harm done. The call never ran, and the team can propose it again.</p>'
+        : `<h4>Good catch</h4><p>Nothing changed and no SMS went out. The call never ran, and the passenger can be offered the 12:15 instead.</p>`;
     });
     $('[data-act="next"]', el).addEventListener('click', () => { p = (p + 1) % PROPOSALS.length; clear(); detail.innerHTML = '<p class="muted">New proposal. Press <b>Run this proposal</b>.</p>'; });
     modeBtns.forEach((b) => b.addEventListener('click', () => {

@@ -18,6 +18,7 @@ stop_port() {
   if command -v fuser >/dev/null 2>&1; then fuser -k "$1/tcp" >/dev/null 2>&1
   elif command -v lsof >/dev/null 2>&1; then lsof -ti "tcp:$1" | xargs -r kill
   fi
+  for _ in 1 2 3 4 5 6 7 8 9 10; do port_busy "$1" || break; sleep 0.5; done   # wait until it is free
   return 0
 }
 

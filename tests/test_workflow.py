@@ -154,6 +154,12 @@ async def test_step4_executor_waits_for_a_person(server, monkeypatch):
     assert [a.args["originalFunctionCall"]["args"]["booking_ref"] for a in asks] == ["BK1047"]
     await run(runner, sid, parts=[answer(asks[0], False)])                          # reject
     assert requests_in_db() == [("BK1044", "LR320", "PENDING_APPROVAL")]
+    # After each pause ADK rebuilds the Executor's input from the first chat message, so the plan
+    # must reach it through its instruction, on every model call.
+    exec_calls = small.requests[len(DISRUPTION_STEPS):]
+    assert len(exec_calls) == 3
+    assert all('"BK1047"' in r.config.system_instruction or "'BK1047'" in r.config.system_instruction
+               for r in exec_calls)
 
 
 async def tool_names(agent):

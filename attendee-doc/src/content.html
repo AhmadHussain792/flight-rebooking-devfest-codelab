@@ -194,7 +194,7 @@ Resource: policy://rebooking
   <details class="fix"><summary>If it fails</summary><div class="body">
     <p><b>"Address already in use":</b> An old server is still running. Stop it, then start again:</p>
     <div class="code"><pre class="copy">fuser -k 8080/tcp; ./run-server.sh</pre></div>
-    <p><b><code>check.sh</code> says it found 0 tools:</b> The server isn't running. Look at Tab 1.</p>
+    <p><b><code>check.sh</code> says the MCP server is not running:</b> Look at Tab 1. Start it there with <code>./run-server.sh</code>.</p>
   </div></details>
 </section>
 
@@ -235,7 +235,7 @@ Resource: policy://rebooking
 3. <span class="hi">LR318</span> to TPE (Departure: 21:00) — 17 passengers</div>
     <p class="cap">And in Tab 1, the MCP server logs the call:</p>
 <div class="term"><span class="dim">[17:41:01]</span> <span class="hi">tools/list</span> get_disrupted_flights, get_affected_passengers, find_available_seats, rebook_passenger
-<span class="dim">[17:41:02]</span> <span class="hi">tools/call</span> get_disrupted_flights    after_time=19:00  <span class="ok">ok</span> <span class="dim">593 chars (4 ms)</span></div>
+<span class="dim">[17:41:02]</span> <span class="hi">tools/call</span> <span class="cy">get_disrupted_flights   </span> after_time=19:00  <span class="ok">ok</span> 457 chars (4 ms)</div>
   </div>
   <details class="fix"><summary>If it fails</summary><div class="body">
     <p><b>The agent says it can't find any tools:</b> The filter may have a typo. Use the catch-up command below to get the finished file.</p>
@@ -394,7 +394,7 @@ Prices: USD per 1M tokens, checked 2026-11-28 (from secondary sources; confirm o
 <!-- ================= STEP 6 ================= -->
 <section class="step" id="newtool" data-color="green">
   <div class="step-head"><div class="badge">6</div><h2>Add a tool without touching the agents</h2><div class="chips"><span class="chip">3 min</span><span class="chip agy">You write code with agy</span><span class="chip">Running late? Skip to step 7</span></div></div>
-  <p class="why">Fourteen passengers didn't get a seat. They need a hotel for the night. You'll add a new tool, <code>issue_hotel_voucher</code>, to the <strong>server</strong>, not to the agents.</p>
+  <p class="why">Fourteen passengers across the three flights didn't get a seat, four of them on LR318. They need a hotel for the night. You'll add a new tool, <code>issue_hotel_voucher</code>, to the <strong>server</strong>, not to the agents.</p>
   <p class="why">Agents ask the server <em>"what can you do?"</em> every time they start. So the new tool shows up by itself. The Executor's allow-list already names it, and until now the server simply didn't offer it. <strong>The agent code doesn't change at all.</strong></p>
 
   <div class="viz" data-viz="tools">
@@ -427,7 +427,7 @@ Prices: USD per 1M tokens, checked 2026-11-28 (from secondary sources; confirm o
     <p class="cap">You should see this in Tab 1</p>
 <div class="term"><span class="ok">Server ready</span> on <span class="hi">http://127.0.0.1:8080/mcp</span>
 Tools (5): get_disrupted_flights, get_affected_passengers, find_available_seats, rebook_passenger, <span class="ok">issue_hotel_voucher</span>
-<span class="dim">[17:52:40]</span> <span class="hi">tools/call</span> issue_hotel_voucher      booking_ref=BK1060 nights=1  <span class="ok">ok</span></div>
+<span class="dim">[17:52:40]</span> <span class="hi">tools/call</span> <span class="warn">issue_hotel_voucher     </span> booking_ref=BK1053 nights=1  <span class="ok">ok</span> 75 chars (5 ms)</div>
   </div>
   <details class="fix"><summary>If it fails</summary><div class="body">
     <p><b>The server won't start after the edit:</b> Antigravity's code has an error. Use the catch-up command, then run <code>./enable-vouchers.sh</code> again.</p>
